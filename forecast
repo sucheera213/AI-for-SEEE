@@ -1,0 +1,44 @@
+import streamlit as st
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+st.set_page_config(page_title="AI Energy Demo", layout="centered")
+
+st.title("⚡ AI Smart Energy Demo")
+st.subheader("Predict Electricity Load with AI")
+
+# Input จากนักเรียน
+time = st.slider("เลือกเวลา (ชั่วโมง)", 0, 23, 18)
+
+activity = st.selectbox(
+    "เลือกกิจกรรมในบ้าน",
+    ["อยู่บ้านปกติ", "เปิดแอร์ทั้งบ้าน", "ทำอาหาร", "ไม่มีคนอยู่บ้าน"]
+)
+
+# Dataset ตัวอย่าง
+X = np.array([8, 12, 18, 22]).reshape(-1, 1)
+y = np.array([200, 350, 500, 300])
+
+# Train model
+model = LinearRegression()
+model.fit(X, y)
+
+# ปรับโหลดตาม activity
+adjust = {
+    "อยู่บ้านปกติ": 0,
+    "เปิดแอร์ทั้งบ้าน": 100,
+    "ทำอาหาร": 50,
+    "ไม่มีคนอยู่บ้าน": -100
+}
+
+pred = model.predict([[time]])[0] + adjust[activity]
+
+# แสดงผล
+st.metric("🔮 Predicted Load (kW)", f"{pred:.2f}")
+
+# Plot
+fig, ax = plt.subplots()
+ax.scatter(X, y)
+ax.plot(X, model.predict(X))
+ax.scatter(time, pred)
